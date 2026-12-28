@@ -10,12 +10,13 @@ SC 프로젝트의 **합성 데이터 + RAGAS 평가**용 Python 스크립트. R
 
 ### 1.1 환경변수 (`../.env.local`)
 
-세 키가 필요합니다. `.env.local`은 git-ignore 되어 있으니 안심하고 추가하세요.
+네 값이 필요합니다. `.env.local`은 git-ignore 되어 있으니 안심하고 추가하세요.
 
 ```
 EXPO_PUBLIC_SUPABASE_URL=...          (이미 있음)
 SUPABASE_SERVICE_ROLE_KEY=eyJhbGc...  (← 새로 추가)
 OPENAI_API_KEY=sk-...                 (이미 있음, --skip-memo 시 불필요)
+SYNTHETIC_ACCOUNT_PASSWORD=...        (합성 페르소나 계정 비밀번호, 직접 정한 값)
 ```
 
 `SUPABASE_SERVICE_ROLE_KEY` 가져오는 곳:
@@ -65,7 +66,7 @@ uv run python seed_synthetic_data.py
 **본인 실계정도 옵저버로 그룹에 추가** (앱에서 직접 볼 수 있음):
 
 ```bash
-uv run python seed_synthetic_data.py --owner dohyunge6358@gmail.com
+uv run python seed_synthetic_data.py --owner you@example.com
 ```
 
 이 옵션을 주면 본인 auth_id 가 `group_calendars.members` 배열에 추가되어, 본인 앱(`공유 캘린더` 탭)에서도 "OO동아리 (예시)" 방이 보입니다. 일정 자체의 `user_id`는 가상 페르소나로 유지되므로 페르소나 톤은 보존됩니다.
@@ -182,7 +183,7 @@ uv run python eval_ragas.py --output-dir my_eval/
 ## 4. 자주 묻는 것
 
 **Q. 가상 사용자 3명의 비밀번호는?**
-`ScSynthetic!2026` (스크립트 상수). 외부 노출 의미 없는 합성 계정용이지만, 이메일도 `@sc-eval.local` 도메인이라 실제 로그인은 안 됩니다 (이메일 확인 메일 못 받음). `email_confirm=True` 로 자동 확정 처리되어 있음.
+`.env.local` 의 `SYNTHETIC_ACCOUNT_PASSWORD` 값입니다. 계정은 `email_confirm=True` 로 확정 처리되므로 비밀번호만 알면 이메일+비밀번호로 실제 로그인할 수 있습니다. 그래서 비밀번호를 코드나 문서에 적지 않습니다.
 
 **Q. 본인 실계정에 합성 데이터가 섞이나?**
 아니요. 일정의 `user_id` 는 모두 가상 페르소나 3명 중 하나입니다. 본인은 `--owner` 옵션으로 추가했을 때만 **그룹 멤버**로 참여하는 것이고, 일정 자체는 가상 사용자 것입니다. `--cleanup` 시 본인 계정은 절대 삭제되지 않습니다 (페르소나 3명만 삭제).

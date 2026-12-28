@@ -62,7 +62,8 @@ ANON_KEY = _require("EXPO_PUBLIC_SUPABASE_ANON_KEY")
 OPENAI_API_KEY = _require("OPENAI_API_KEY")
 
 JISOO_EMAIL = "synthetic-jisoo@sc-eval.local"
-JISOO_PASSWORD = "ScSynthetic!2026"
+# 합성 계정 비밀번호는 저장소에 두지 않고 .env.local 에서 읽는다.
+JISOO_PASSWORD = _require("SYNTHETIC_ACCOUNT_PASSWORD")
 GROUP_NAME = "OO동아리 (예시)"
 
 METRIC_COLS = [

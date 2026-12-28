@@ -11,7 +11,7 @@ RAGAS 평가용 데이터셋. service_role 키로 RLS 우회하므로 절대 git
     cd scripts
     uv sync                                          # 의존성 설치
     uv run python seed_synthetic_data.py             # 생성 (가상 사용자 3명만 멤버)
-    uv run python seed_synthetic_data.py --owner dohyunge6358@gmail.com
+    uv run python seed_synthetic_data.py --owner you@example.com
                                                      # 본인 실계정도 옵저버로 그룹에 추가
     uv run python seed_synthetic_data.py --dry-run   # DB 없이 일정 표만 출력
     uv run python seed_synthetic_data.py --cleanup   # 합성 데이터 전부 삭제
@@ -20,6 +20,7 @@ RAGAS 평가용 데이터셋. service_role 키로 RLS 우회하므로 절대 git
     EXPO_PUBLIC_SUPABASE_URL
     SUPABASE_SERVICE_ROLE_KEY
     OPENAI_API_KEY
+    SYNTHETIC_ACCOUNT_PASSWORD   # 합성 페르소나 계정 비밀번호
 """
 from __future__ import annotations
 
@@ -49,7 +50,8 @@ SERVICE_ROLE_KEY = _require("SUPABASE_SERVICE_ROLE_KEY")
 
 GROUP_NAME = "OO동아리 (예시)"
 SYNTHETIC_EMAIL_DOMAIN = "sc-eval.local"
-SYNTHETIC_PASSWORD = "ScSynthetic!2026"
+# 합성 계정 비밀번호는 저장소에 두지 않고 .env.local 에서 읽는다.
+SYNTHETIC_PASSWORD = _require("SYNTHETIC_ACCOUNT_PASSWORD")
 
 
 # ─────────────────────────────────────────────
@@ -552,7 +554,7 @@ def create_group_calendar(sb, member_ids: list[str], created_by: str) -> str:
     existing = (
         sb.table("group_calendars")
         .select("id, members")
-        .eq("name", GROUP_NAME)
+        .eq("is_demo", True)
         .execute()
     )
     if existing.data:
@@ -564,6 +566,7 @@ def create_group_calendar(sb, member_ids: list[str], created_by: str) -> str:
         "name": GROUP_NAME,
         "members": member_ids,
         "created_by": created_by,
+        "is_demo": True,
     }).execute()
     gc_id = resp.data[0]["id"]
     print(f"  · 신규 그룹 캘린더 생성 ({gc_id})")
