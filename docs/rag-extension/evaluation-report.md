@@ -1,7 +1,7 @@
 # SC RAG 챗봇 RAGAS 평가 보고서
 
 > **iter 3 — 측정 보정판 + Baseline 비교 + AnswerSimilarity 추가** (2026-06-05) · 평가자: gpt-4o
-> 샘플: 합성 그룹 캘린더 "캠퍼스 친구들 (합성 데이터)" 의 일정 80건 + 메모 60건
+> 샘플: 합성 그룹 캘린더 "OO동아리 (예시)" 의 일정 80건 + 메모 60건
 > 스크립트: [scripts/eval_ragas.py](../../scripts/eval_ragas.py) · GT: [scripts/ground_truth.json](../../scripts/ground_truth.json)
 
 ---
@@ -140,6 +140,8 @@ Faith **1.000 만점**, Ctx. Recall 0.635. 그러나 Ans. Rel. 0.291 로 4 카�
 
 ### 5.1 변경 내용 (챗봇은 동일, 평가 방식만 변경)
 
+> 아래 두 변경을 한 번에 적용해서, 점수 변화가 어느 쪽 때문인지는 나눠 보지 않았다. 또 메타 augment는 답변에 나온 일정을 근거로 추가하므로 Faithfulness·Context 지표가 구조적으로 유리하게 나온다. 다음 평가에서는 augment 없이 gpt-4o로 한 번, augment를 켜고 gpt-4o로 한 번 돌려 효과를 분리하고, 여러 번 실행한 평균과 표준편차를 적을 계획이다.
+
 1. **메타 채널 augment** ([eval_ragas.py:augment_contexts_with_meta](../../scripts/eval_ragas.py)): chat-rag 답변에서 title(3자+) 또는 YYYY-MM-DD 가 등장한 메타 일정을 retrieved_contexts 에 추가. 답변-증거 필터라 Precision 폭락 방지.
 2. **평가 LLM 업그레이드**: `gpt-4o-mini` → `gpt-4o`. `LLM returned 1 generations instead of requested 3` 경고 빈도 감소.
 
@@ -147,7 +149,7 @@ Faith **1.000 만점**, Ctx. Recall 0.635. 그러나 Ans. Rel. 0.291 로 4 카�
 
 | 메트릭 | iter 2 | iter 3 | Δ | 비고 |
 |---|---:|---:|---:|---|
-| Faithfulness | 0.807 | **0.970** | **+0.163** | 목표 0.85 돌파, 거의 만점 |
+| Faithfulness | 0.807 | **0.970** | **+0.163** | 목표 0.85 돌파. 이 값은 iter 3의 이전 실행 결과이고, §1의 최종 값은 0.864 (평가 LLM 변동) |
 | Answer Relevancy | 0.393 | 0.398 | +0.005 | 측정 한계 (§9.5) |
 | Context Precision | 0.586 | 0.537 | −0.049 | 메타 추가로 약간 희석 |
 | Context Recall | 0.638 | **0.760** | **+0.122** | 목표 0.80 근접 |

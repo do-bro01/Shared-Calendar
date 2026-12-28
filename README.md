@@ -109,7 +109,7 @@
 
 자세한 보고서: [docs/rag-extension/evaluation-report.md](docs/rag-extension/evaluation-report.md)
 
-**평가 대상**: 합성 그룹 캘린더 "캠퍼스 친구들 (합성 데이터)" — 가상 사용자 3명 / 일정 80건 / 메모 60건
+**평가 대상**: 합성 그룹 캘린더 "OO동아리 (예시)" — 가상 사용자 3명 / 일정 80건 / 메모 60건
 **Ground Truth**: 15문항 (사실 날짜·장소 6, 사실 인물·관계 3, 통계·패턴 3, 시간 한정 회상 3)
 **평가 LLM**: `gpt-4o` (RAGAS evaluator), 생성 LLM 은 `gpt-4o-mini`
 
@@ -122,6 +122,18 @@
 | **Answer Similarity** (임베딩) | **0.701** | ≥ 0.80 | Ans.Rel 측정 노이즈를 우회한 정직한 그림 |
 | Context Precision              |     0.537 | ≥ 0.75 | 인물/관계·통계 질문이 끌어내림           |
 | Context Recall                 | **0.760** | ≥ 0.80 | 근접                                     |
+
+> **읽을 때 주의할 점**
+> - iter 2 → iter 3에서 챗봇은 바뀌지 않았고 **평가 방식만 두 가지가 동시에** 바뀌었습니다. ① `--include-meta`: 답변에 제목이나 날짜가 나온 메타 채널 일정을 `retrieved_contexts`에 추가 ② 평가 LLM을 `gpt-4o-mini`에서 `gpt-4o`로 교체. 그래서 Faithfulness 0.807 → 0.864, Context Recall 0.638 → 0.760 상승은 챗봇 성능 향상이 아니고, 두 변경 중 어느 쪽 효과인지도 나눠 보지 않았습니다.
+> - `--include-meta`는 **답변을 보고** 근거를 골라 넣기 때문에, 답변에 나온 일정은 근거로 인정받기 쉬워 Faithfulness와 Context 지표가 유리하게 나옵니다. 메타 채널 일정은 챗봇 LLM이 실제로 받은 입력이 맞지만, 공정하게 비교하려면 augment 없이 잰 값(iter 2 열)을 함께 봐야 합니다.
+> - 질문 15개, 평가 LLM 변동이 ±0.05~0.10이라 1회 실행 값끼리의 작은 차이는 확실한 개선으로 보기 어렵습니다. 같은 입력으로 다시 돌렸을 때 Faithfulness가 0.970까지 나온 적도 있습니다.
+
+| 메트릭 | iter 2 (augment 없음, gpt-4o-mini 평가) | iter 3 (augment, gpt-4o 평가) |
+| --- | ---: | ---: |
+| Faithfulness | 0.807 | 0.864 |
+| Answer Relevancy | 0.393 | 0.386 |
+| Context Precision | 0.586 | 0.537 |
+| Context Recall | 0.638 | 0.760 |
 
 ![radar](scripts/eval_outputs/ragas_radar.png)
 
